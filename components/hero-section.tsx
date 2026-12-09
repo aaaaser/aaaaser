@@ -2,45 +2,22 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Sparkles, FolderGit2 } from "lucide-react";
+import { ArrowRight, Sparkles, FolderGit2, Route } from "lucide-react";
 import { BackgroundRipple } from "./background-ripple";
+import { useLanguage } from "./language-provider";
+import type { ProfileData } from "@/types/portfolio";
 
 export interface HeroSectionProps {
-  name?: string;
-  roleTitle?: string;
-  shortDescription?: string;
-  badgeText?: string | null;
-  badge?: string | null;
-  title?: string;
-  subtitle?: string;
-  description?: string;
-  resumeUrl?: string | null;
-  githubUrl?: string | null;
-  linkedinUrl?: string | null;
-  instagramUrl?: string | null;
-  email?: string;
-  availableForWork?: boolean;
+  profile: ProfileData;
 }
 
-export function HeroSection({
-  name,
-  roleTitle,
-  shortDescription,
-  badgeText,
-  badge,
-  title,
-  subtitle,
-  description,
-  resumeUrl,
-  availableForWork = true,
-}: HeroSectionProps) {
-  const displayBadge = badgeText || badge || "Available for new projects & opportunities";
-  const displayTitle = title || (name ? `Hi, I'm ${name}.` : "Engineering fast, elegant &");
-  const displaySubtitle = subtitle || roleTitle || "Full-Stack Developer";
-  const displayDescription =
-    description ||
-    shortDescription ||
-    "Specializing in modern web applications, Next.js, TypeScript, PostgreSQL, and high-performance user interfaces with meticulous attention to detail.";
+export function HeroSection({ profile }: HeroSectionProps) {
+  const { t, pick } = useLanguage();
+
+  const displayBadge = pick(profile.heroBadge);
+  const displayTitle = pick(profile.heroTitle);
+  const displaySubtitle = pick(profile.heroSubtitle);
+  const displayDescription = pick(profile.heroDescription);
 
   return (
     <section className="relative min-h-[85vh] flex flex-col items-center justify-center text-center px-4 sm:px-6 overflow-hidden pt-20">
@@ -52,7 +29,7 @@ export function HeroSection({
         {/* Availability Badge */}
         {displayBadge && (
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-md text-xs font-mono text-neutral-700 dark:text-neutral-300 shadow-2xs">
-            {availableForWork && (
+            {profile.availableForWork && (
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -81,28 +58,24 @@ export function HeroSection({
             className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-950 font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all shadow-xs group"
           >
             <FolderGit2 className="size-3.5" />
-            <span>Explore Projects</span>
+            <span>{t.hero.exploreProjects}</span>
             <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           <Link
-            href="/#contact"
+            href="/journey"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xs text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shadow-2xs"
           >
-            <span>Get in Touch</span>
+            <Route className="size-3.5" />
+            <span>{t.hero.viewJourney}</span>
           </Link>
 
-          {resumeUrl && (
-            <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-            >
-              <span>Download CV</span>
-              <ArrowUpRight className="size-3.5" />
-            </a>
-          )}
+          <Link
+            href="/#contact"
+            className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          >
+            <span>{t.hero.getInTouch}</span>
+          </Link>
         </div>
       </div>
     </section>

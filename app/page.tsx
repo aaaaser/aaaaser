@@ -1,89 +1,86 @@
-import {
-  getProfile,
-  getSiteSettings,
-  getTechnologies,
-  getProjects,
-  getBlogPosts,
-} from "@/lib/db";
+import type { Metadata } from "next";
+import { profileData } from "@/data/profile";
+import { technologiesData } from "@/data/technologies";
+import { getPublishedProjects } from "@/data/projects";
+import { getSortedTimeline } from "@/data/timeline";
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/components/hero-section";
 import { AboutSection } from "@/components/about-section";
 import { TechStackSection } from "@/components/tech-stack-section";
 import { ProjectsSection } from "@/components/projects-section";
-import { BlogSection } from "@/components/blog-section";
+import { TimelineSection } from "@/components/timeline/timeline-section";
 import { ContactSection } from "@/components/contact-section";
 import { Footer } from "@/components/footer";
+import { SeoUpdater } from "@/components/seo-updater";
+import { translations } from "@/i18n/translations";
+import { buildMultilingualMetadata, resolveLocaleParam } from "@/lib/seo/metadata";
 
-export const revalidate = 0; // Always serve fresh dynamic content
+interface HomePageProps {
+  searchParams: Promise<{ lang?: string | string[] }>;
+}
 
-export default async function HomePage() {
-  const [profile, settings, technologies, projects, posts] = await Promise.all([
-    getProfile(),
-    getSiteSettings(),
-    getTechnologies(),
-    getProjects({ publishedOnly: true }),
-    getBlogPosts({ publishedOnly: true, limit: 3 }),
-  ]);
+export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = resolveLocaleParam(params?.lang);
+  return buildMultilingualMetadata({
+    path: "/",
+    title: translations[locale].seo.homeTitle,
+    description: translations[locale].seo.homeDescription,
+    locale,
+  });
+}
+
+export default function HomePage() {
+  const projects = getPublishedProjects();
+  const timelineItems = getSortedTimeline("all");
 
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans selection:bg-neutral-900 selection:text-white dark:selection:bg-neutral-100 dark:selection:text-neutral-900 transition-colors duration-200">
+      <SeoUpdater
+        title={{
+          id: translations.id.seo.homeTitle,
+          en: translations.en.seo.homeTitle,
+        }}
+        description={{
+          id: translations.id.seo.homeDescription,
+          en: translations.en.seo.homeDescription,
+        }}
+      />
+
       {/* Top Fixed Navbar */}
-      <Navbar siteName={settings.siteName} resumeUrl={profile.resumeUrl} />
+      <Navbar siteName={profileData.brandName} githubUrl={profileData.githubUrl} />
 
       <main className="flex-1 w-full">
         {/* 1. Hero Section with Aceternity Ripple Effect */}
-        <HeroSection
-          name={profile.name}
-          roleTitle={profile.roleTitle}
-          shortDescription={profile.shortDescription || settings.heroDescription}
-          badgeText={settings.heroBadge}
-          githubUrl={profile.githubUrl}
-          linkedinUrl={profile.linkedinUrl}
-          instagramUrl={profile.instagramUrl}
-          email={profile.email}
-          availableForWork={profile.availableForWork}
-        />
+        <HeroSection profile={profileData} />
 
         {/* 2. About Section */}
-        <AboutSection
-          name={profile.name}
-          roleTitle={profile.roleTitle}
-          bio={profile.bio}
-          avatarUrl={profile.avatarUrl}
-          location={profile.location}
-          experienceYears={profile.experienceYears}
-          shortDescription={profile.shortDescription}
-          email={profile.email}
-          websiteUrl={profile.websiteUrl}
-          resumeUrl={profile.resumeUrl}
-          availableForWork={profile.availableForWork}
-        />
+        <AboutSection profile={profileData} />
 
         {/* 3. Tech Stack Section */}
-        <TechStackSection technologies={technologies} />
+        <TechStackSection technologies={technologiesData} />
 
         {/* 4. Projects Section */}
-        <ProjectsSection projects={projects} />
+        <ProjectsSection projects={projects.slice(0, 3)} />
 
-        {/* 5. Blog / Insights Section */}
-        <BlogSection posts={posts} />
+        {/* 5. My Journey / Perjalanan Saya Timeline Section */}
+        <TimelineSection items={timelineItems} showFullLink />
 
         {/* 6. Contact Section */}
         <ContactSection
-          email={profile.email}
-          location={profile.location}
-          availableForWork={profile.availableForWork}
+          email={profileData.email}
+          location={profileData.location}
+          availableForWork={profileData.availableForWork}
         />
       </main>
 
       {/* Footer */}
       <Footer
-        siteName={settings.siteName}
-        footerText={settings.footerText}
-        githubUrl={profile.githubUrl}
-        linkedinUrl={profile.linkedinUrl}
-        instagramUrl={profile.instagramUrl}
-        email={profile.email}
+        siteName={profileData.brandName}
+        githubUrl={profileData.githubUrl}
+        linkedinUrl={profileData.linkedinUrl}
+        instagramUrl={profileData.instagramUrl}
+        email={profileData.email}
       />
     </div>
   );

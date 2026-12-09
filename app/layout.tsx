@@ -3,6 +3,9 @@ import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LanguageProvider } from "@/components/language-provider";
+import { translations } from "@/i18n/translations";
+import { buildMultilingualMetadata, getSiteBaseUrl } from "@/lib/seo/metadata";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -20,8 +23,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alex Rivera — Senior Full-Stack Engineer & UI Architect",
-  description: "Modern, minimalist, and dynamic personal portfolio built with Next.js, React, Tailwind CSS, Neon PostgreSQL, and Drizzle ORM.",
+  metadataBase: new URL(getSiteBaseUrl()),
+  ...buildMultilingualMetadata({
+    path: "/",
+    title: translations.id.seo.homeTitle,
+    description: translations.id.seo.homeDescription,
+    locale: "id",
+  }),
 };
 
 export default function RootLayout({
@@ -31,14 +39,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id-ID"
       suppressHydrationWarning
       className={cn(
         "h-full",
         "antialiased",
         geistSans.variable,
         geistMono.variable,
-        jetbrainsMono.variable,
+        jetbrainsMono.variable
       )}
     >
       <head>
@@ -60,10 +68,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
         <ThemeProvider>
-          {children}
+          <LanguageProvider>{children}</LanguageProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
-

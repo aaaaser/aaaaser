@@ -1,33 +1,42 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { ProjectCard, ProjectItem } from "@/components/project-card";
+import { ProjectCard } from "@/components/project-card";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "./language-provider";
+import type { ProjectItem } from "@/types/portfolio";
 
 export function ProjectsClientView({ projects }: { projects: ProjectItem[] }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategoryKey, setSelectedCategoryKey] = useState("all");
+  const { t, pick } = useLanguage();
 
   const categories = useMemo(() => {
-    const set = new Set<string>(["All"]);
+    const map = new Map<string, string>();
+    map.set("all", t.projects.allCategory);
     projects.forEach((p) => {
-      if (p.category) set.add(p.category);
+      if (p.categoryKey && !map.has(p.categoryKey)) {
+        map.set(p.categoryKey, pick(p.category));
+      }
     });
-    return Array.from(set);
-  }, [projects]);
+    return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+  }, [projects, t.projects.allCategory, pick]);
 
   const filteredProjects = useMemo(() => {
+    const query = searchQuery.toLowerCase();
     return projects.filter((p) => {
       const matchesCategory =
-        selectedCategory === "All" || p.category.toLowerCase() === selectedCategory.toLowerCase();
+        selectedCategoryKey === "all" || p.categoryKey === selectedCategoryKey;
+      const localizedTitle = pick(p.title).toLowerCase();
+      const localizedExcerpt = pick(p.excerpt).toLowerCase();
       const matchesSearch =
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.technologies.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+        localizedTitle.includes(query) ||
+        localizedExcerpt.includes(query) ||
+        p.technologies.some((tech) => tech.toLowerCase().includes(query));
       return matchesCategory && matchesSearch;
     });
-  }, [projects, selectedCategory, searchQuery]);
+  }, [projects, selectedCategoryKey, searchQuery, pick]);
 
   return (
     <div className="space-y-8">
@@ -38,7 +47,7 @@ export function ProjectsClientView({ projects }: { projects: ProjectItem[] }) {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-neutral-400" />
           <input
             type="text"
-            placeholder="Search by name or technology (e.g. Next.js, AI)..."
+            placeholder={t.projects.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/70 text-sm focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:focus:ring-neutral-100 font-mono transition-colors"
@@ -49,17 +58,17 @@ export function ProjectsClientView({ projects }: { projects: ProjectItem[] }) {
         <div className="flex flex-wrap gap-1.5 p-1 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 text-xs font-mono">
           {categories.map((cat) => (
             <button
-              key={cat}
+              key={cat.key}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => setSelectedCategoryKey(cat.key)}
               className={cn(
-                "px-3 py-1.5 rounded-md transition-all font-medium whitespace-nowrap",
-                selectedCategory === cat
+                "px-3 py-1.5 rounded-md transition-all font-medium whitespace-nowrap cursor-pointer",
+                selectedCategoryKey === cat.key
                   ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-2xs font-semibold"
                   : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
               )}
             >
-              {cat}
+              {cat.label}
             </button>
           ))}
         </div>
@@ -67,13 +76,17 @@ export function ProjectsClientView({ projects }: { projects: ProjectItem[] }) {
 
       {/* Results summary */}
       <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
-        <span>Showing {filteredProjects.length} of {projects.length} projects</span>
+        <span>
+          {t.projects.showingPrefix} {filteredProjects.length} {t.projects.ofLabel}{" "}
+          {projects.length} {t.projects.projectsUnit}
+        </span>
         {searchQuery && (
           <button
+            type="button"
             onClick={() => setSearchQuery("")}
-            className="text-neutral-900 dark:text-neutral-100 underline hover:no-underline"
+            className="text-neutral-900 dark:text-neutral-100 underline hover:no-underline cursor-pointer"
           >
-            Clear search
+            {t.projects.clearSearch}
           </button>
         )}
       </div>
@@ -81,7 +94,7 @@ export function ProjectsClientView({ projects }: { projects: ProjectItem[] }) {
       {/* Projects Grid */}
       {filteredProjects.length === 0 ? (
         <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-800 p-16 text-center text-neutral-500 font-mono text-sm">
-          No projects matching your search criteria.
+          {t.projects.noSearchResults}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

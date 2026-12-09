@@ -2,12 +2,14 @@
 
 import React, { useSyncExternalStore } from "react";
 import { useTheme } from "./theme-provider";
+import { useLanguage } from "./language-provider";
 import { Sun, Moon, Monitor } from "lucide-react";
 
 const emptySubscribe = () => () => {};
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -33,8 +35,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         onClick={() => setTheme("light")}
-        aria-label="Light mode"
-        title="Light Mode"
+        aria-label={t.theme.lightLabel}
+        title={t.theme.lightTooltip}
         className={`flex items-center justify-center size-7 rounded-full transition-all cursor-pointer ${
           theme === "light"
             ? "bg-white text-neutral-900 shadow-xs font-semibold"
@@ -46,8 +48,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         onClick={() => setTheme("dark")}
-        aria-label="Dark mode"
-        title="Dark Mode"
+        aria-label={t.theme.darkLabel}
+        title={t.theme.darkTooltip}
         className={`flex items-center justify-center size-7 rounded-full transition-all cursor-pointer ${
           theme === "dark"
             ? "bg-neutral-800 text-neutral-100 shadow-xs font-semibold"
@@ -59,8 +61,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         onClick={() => setTheme("system")}
-        aria-label="System preference"
-        title="Follow System Theme"
+        aria-label={t.theme.systemLabel}
+        title={t.theme.systemTooltip}
         className={`flex items-center justify-center size-7 rounded-full transition-all cursor-pointer ${
           theme === "system"
             ? "bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
@@ -72,5 +74,3 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     </div>
   );
 }
-
-

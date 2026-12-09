@@ -1,68 +1,50 @@
-import { Metadata } from "next";
-import Link from "next/link";
-import { getProfile, getSiteSettings, getTechnologies } from "@/lib/db";
+import type { Metadata } from "next";
+import { profileData } from "@/data/profile";
+import { technologiesData } from "@/data/technologies";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { AboutSection } from "@/components/about-section";
 import { TechStackSection } from "@/components/tech-stack-section";
-import { ArrowLeft } from "lucide-react";
+import { BilingualBreadcrumb } from "@/components/page-headers";
+import { translations } from "@/i18n/translations";
+import { buildMultilingualMetadata, resolveLocaleParam } from "@/lib/seo/metadata";
 
-export const revalidate = 0;
-
-export async function generateMetadata(): Promise<Metadata> {
-  const [profile, settings] = await Promise.all([getProfile(), getSiteSettings()]);
-  return {
-    title: `About — ${profile.name} | ${settings.siteName}`,
-    description: profile.shortDescription,
-  };
+interface AboutPageProps {
+  searchParams: Promise<{ lang?: string | string[] }>;
 }
 
-export default async function AboutPage() {
-  const [profile, settings, technologies] = await Promise.all([
-    getProfile(),
-    getSiteSettings(),
-    getTechnologies(),
-  ]);
+export async function generateMetadata({ searchParams }: AboutPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = resolveLocaleParam(params?.lang);
+  return buildMultilingualMetadata({
+    path: "/about",
+    title: translations[locale].seo.aboutTitle,
+    description: translations[locale].seo.aboutDescription,
+    locale,
+  });
+}
 
+export default function AboutPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans">
-      <Navbar siteName={settings.siteName} resumeUrl={profile.resumeUrl} />
+      <Navbar siteName={profileData.brandName} githubUrl={profileData.githubUrl} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-28 pb-20">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 mb-8 transition-colors"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>Back to Home</span>
-        </Link>
+        <BilingualBreadcrumb labelKey="about" />
 
         {/* About Main Component */}
-        <AboutSection
-          name={profile.name}
-          roleTitle={profile.roleTitle}
-          bio={profile.bio}
-          avatarUrl={profile.avatarUrl}
-          location={profile.location}
-          experienceYears={profile.experienceYears}
-          shortDescription={profile.shortDescription}
-          email={profile.email}
-          websiteUrl={profile.websiteUrl}
-          resumeUrl={profile.resumeUrl}
-          availableForWork={profile.availableForWork}
-        />
+        <AboutSection profile={profileData} />
 
         {/* Tech Stack */}
-        <TechStackSection technologies={technologies} />
+        <TechStackSection technologies={technologiesData} />
       </main>
 
       <Footer
-        siteName={settings.siteName}
-        footerText={settings.footerText}
-        githubUrl={profile.githubUrl}
-        linkedinUrl={profile.linkedinUrl}
-        instagramUrl={profile.instagramUrl}
-        email={profile.email}
+        siteName={profileData.brandName}
+        githubUrl={profileData.githubUrl}
+        linkedinUrl={profileData.linkedinUrl}
+        instagramUrl={profileData.instagramUrl}
+        email={profileData.email}
       />
     </div>
   );

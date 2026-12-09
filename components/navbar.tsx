@@ -2,18 +2,25 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageSwitcher } from "./language-switcher";
+import { useLanguage } from "./language-provider";
+import { GithubIcon } from "./icons";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
   siteName?: string;
-  resumeUrl?: string | null;
+  githubUrl?: string | null;
 }
 
-export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
+export function Navbar({
+  siteName = "aaaaser",
+  githubUrl = "https://github.com/aaaaser",
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,11 +33,11 @@ export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
   }, []);
 
   const navLinks = [
-    { label: "About", href: "/#about" },
-    { label: "Tech Stack", href: "/#tech-stack" },
-    { label: "Projects", href: "/projects" },
-    { label: "Blog", href: "/blog" },
-    { label: "Contact", href: "/#contact" },
+    { label: t.nav.about, href: "/#about" },
+    { label: t.nav.techStack, href: "/#tech-stack" },
+    { label: t.nav.projects, href: "/projects" },
+    { label: t.nav.journey, href: "/journey" },
+    { label: t.nav.contact, href: "/#contact" },
   ];
 
   return (
@@ -42,15 +49,15 @@ export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
           : "bg-white/80 dark:bg-neutral-950/80 backdrop-blur-xs border-b border-transparent"
       )}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Logo / Brand */}
         <Link
           href="/"
-          className="flex items-center gap-2 font-mono font-bold text-base tracking-tight text-neutral-900 dark:text-neutral-100 group"
+          className="flex items-center gap-2 font-mono font-bold text-base tracking-tight text-neutral-900 dark:text-neutral-100 group shrink-0"
         >
           <span className="size-2 rounded-full bg-neutral-900 dark:bg-neutral-100 group-hover:scale-125 transition-transform" />
           <span>{siteName}</span>
-          <span className="text-neutral-400 font-normal text-xs ml-1">/dev</span>
+          <span className="text-neutral-400 font-normal text-xs ml-0.5">/dev</span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -59,7 +66,7 @@ export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
             <Link
               key={link.href}
               href={link.href}
-              className="px-3 py-1.5 rounded-md text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors font-medium text-xs tracking-wide"
+              className="px-3 py-1.5 rounded-md text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors font-medium text-xs tracking-wide whitespace-nowrap"
             >
               {link.label}
             </Link>
@@ -67,40 +74,37 @@ export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
 
           <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800 mx-1.5" />
 
-          {/* Theme Toggle */}
-          <ThemeToggle className="mx-1" />
+          {/* Language Switcher [ ID | EN ] */}
+          <LanguageSwitcher className="mr-1" />
 
-          {/* Resume Button */}
-          {resumeUrl && (
+          {/* Theme Toggle */}
+          <ThemeToggle className="mr-1" />
+
+          {/* GitHub Shortcut */}
+          {githubUrl && (
             <a
-              href={resumeUrl}
+              href={githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              title={t.hero.githubTooltip}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors whitespace-nowrap"
             >
-              Resume
+              <GithubIcon className="size-3.5" />
+              <span>{t.nav.githubProfile}</span>
               <ArrowUpRight className="size-3" />
             </a>
           )}
-
-          {/* Admin link shortcut */}
-          <Link
-            href="/admin"
-            title="Admin Dashboard"
-            className="p-1.5 rounded-md text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors ml-1"
-          >
-            <ShieldCheck className="size-4" />
-          </Link>
         </nav>
 
         {/* Mobile controls */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          <LanguageSwitcher />
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle Navigation Menu"
-            className="p-2 rounded-md border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors"
+            aria-label={mobileMenuOpen ? t.nav.closeMenuLabel : t.nav.openMenuLabel}
+            className="p-2 rounded-md border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -120,27 +124,21 @@ export function Navbar({ siteName = "Aaaaser", resumeUrl = "#" }: NavbarProps) {
               {link.label}
             </Link>
           ))}
-          <div className="pt-2 border-t border-neutral-100 dark:border-neutral-900 flex flex-col gap-2">
-            {resumeUrl && (
+          {githubUrl && (
+            <div className="pt-2 border-t border-neutral-100 dark:border-neutral-900 flex flex-col gap-2">
               <a
-                href={resumeUrl}
+                href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-md text-xs font-semibold bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900"
               >
-                Download Resume
+                <GithubIcon className="size-3.5" />
+                <span>{t.nav.githubProfile}</span>
                 <ArrowUpRight className="size-3.5" />
               </a>
-            )}
-            <Link
-              href="/admin"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-1.5 w-full py-2 rounded-md text-xs font-medium border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300"
-            >
-              <ShieldCheck className="size-3.5" />
-              Admin Portal
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
       )}
     </header>

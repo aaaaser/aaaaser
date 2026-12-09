@@ -1,68 +1,48 @@
-import { Metadata } from "next";
-import Link from "next/link";
-import { getProjects, getSiteSettings, getProfile } from "@/lib/db";
+import type { Metadata } from "next";
+import { profileData } from "@/data/profile";
+import { getPublishedProjects } from "@/data/projects";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ProjectsClientView } from "@/components/projects-client-view";
-import { ArrowLeft } from "lucide-react";
+import { ProjectsPageHeader } from "@/components/page-headers";
+import { translations } from "@/i18n/translations";
+import { buildMultilingualMetadata, resolveLocaleParam } from "@/lib/seo/metadata";
 
-export const revalidate = 0;
-
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
-  return {
-    title: `Projects — ${settings.siteName}`,
-    description: "Explore curated software engineering projects, applications, and experiments.",
-  };
+interface ProjectsPageProps {
+  searchParams: Promise<{ lang?: string | string[] }>;
 }
 
-export default async function ProjectsPage() {
-  const [projects, settings, profile] = await Promise.all([
-    getProjects({ publishedOnly: true }),
-    getSiteSettings(),
-    getProfile(),
-  ]);
+export async function generateMetadata({ searchParams }: ProjectsPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = resolveLocaleParam(params?.lang);
+  return buildMultilingualMetadata({
+    path: "/projects",
+    title: translations[locale].seo.projectsTitle,
+    description: translations[locale].seo.projectsDescription,
+    locale,
+  });
+}
+
+export default function ProjectsPage() {
+  const projects = getPublishedProjects();
 
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col font-sans">
-      <Navbar siteName={settings.siteName} resumeUrl={profile.resumeUrl} />
+      <Navbar siteName={profileData.brandName} githubUrl={profileData.githubUrl} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-28 pb-20">
-        {/* Header */}
-        <div className="mb-10 space-y-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Back to Home</span>
-          </Link>
-
-          <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 uppercase tracking-wider mb-2">
-              <span className="size-1.5 rounded-full bg-neutral-400" />
-              <span>Portfolio</span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-3">
-              All Projects & Works
-            </h1>
-            <p className="text-neutral-600 dark:text-neutral-400 text-base max-w-2xl">
-              A comprehensive showcase of web applications, developer tooling, open-source libraries, and interactive systems.
-            </p>
-          </div>
-        </div>
+        <ProjectsPageHeader />
 
         {/* Interactive Filterable Projects Grid */}
         <ProjectsClientView projects={projects} />
       </main>
 
       <Footer
-        siteName={settings.siteName}
-        footerText={settings.footerText}
-        githubUrl={profile.githubUrl}
-        linkedinUrl={profile.linkedinUrl}
-        instagramUrl={profile.instagramUrl}
-        email={profile.email}
+        siteName={profileData.brandName}
+        githubUrl={profileData.githubUrl}
+        linkedinUrl={profileData.linkedinUrl}
+        instagramUrl={profileData.instagramUrl}
+        email={profileData.email}
       />
     </div>
   );
